@@ -2,6 +2,8 @@
 
 A Dashtera example built by referencing Timeplus Proton's own [carsharing demo](https://github.com/timeplus-io/proton/tree/develop/examples/carsharing): a fleet of 100 shared cars drives around New York and reports its position, speed and fuel about every ten seconds, while customers book cars and finish trips. The data comes from the official Timeplus carsharing generator.
 
+https://github.com/user-attachments/assets/b3d25bb9-4578-4f33-bc7d-580fe2ffae9d
+
 This repository runs Timeplus Proton, the generator and the Dashtera gateway on your own machine with Docker Compose. The gateway is already set up here: it connects your local Proton to [Dashtera](https://dashtera.com/), so you don't install anything else. Then build your own dashboard from it, like the one we built, shown above.
 
 ## Requirements
