@@ -1,0 +1,53 @@
+name: dashtera-example-timeplus-carsharing
+
+services:
+  # Timeplus Proton. 1.3.15 is the newest version the official carsharing generator works with: it calls SQL functions that Proton 3.x removed.
+  proton:
+    image: ghcr.io/timeplus-io/proton:1.3.15
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3218:3218"
+    volumes:
+      - proton-data:/var/lib/proton
+    healthcheck:
+      test: ["CMD", "proton-client", "--query", "SELECT 1"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # The official Timeplus carsharing data generator, the same one Proton's own demo stacks use. It creates the streams and then sends cars, bookings and trips.
+  carsharing_datagen:
+    image: docker.timeplus.com/timeplus/cardemo:latest
+    restart: unless-stopped
+    depends_on:
+      proton:
+        condition: service_healthy
+    entrypoint: /bin/sh
+    command: -c "echo \"$$CONSOLE_CONFIG_FILE\" > /timeplus/sink.yaml; /timeplus/cardemo --config /timeplus/.cardemo.yaml -f /timeplus/sink.yaml"
+    environment:
+      CONSOLE_CONFIG_FILE: |
+        sinks:
+          - type: proton
+            properties:
+              interval: 200
+              host: proton
+
+  # Dashtera gateway: connects out to Dashtera and starts the Timeplus connector as a local container
+  # on this compose network, where it reaches Proton at proton:3218.
+  gateway:
+    image: dashtera/gateway:latest
+    restart: unless-stopped
+    depends_on:
+      - proton
+    environment:
+      RUNTIME_NETWORK_MODE: dashtera-example-timeplus-carsharing
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./gateway/config:/app/config
+
+volumes:
+  proton-data:
+
+networks:
+  default:
+    name: dashtera-example-timeplus-carsharing

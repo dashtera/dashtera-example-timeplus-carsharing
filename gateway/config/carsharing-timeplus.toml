@@ -1,0 +1,9 @@
+id = "b8f4a2d1-5c3e-4f6a-9d17-3e2c8a7b1f40"
+name = "Carsharing fleet (Timeplus)"
+type = "timeplus"
+
+[connection]
+host = "proton"
+port = 3218
+user = ""
+password = ""
